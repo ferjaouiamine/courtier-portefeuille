@@ -28,9 +28,9 @@ test('une feuille de caisse disponible exige une commission nette valide', () =>
     commissionNette: 1250.375,
     commissionNetteSaisie: 'Commission 1 250,375 DT',
   });
-  assert.throws(() => normaliserFeuilleCaisse(true, ''), /commission nette est obligatoire/);
-  assert.throws(() => normaliserFeuilleCaisse(true, 'non calculée'), /commission nette est obligatoire/);
-  assert.throws(() => normaliserFeuilleCaisse(true, -1), /commission nette est obligatoire/);
+  assert.throws(() => normaliserFeuilleCaisse(true, ''), /commission est obligatoire/);
+  assert.throws(() => normaliserFeuilleCaisse(true, 'non calculée'), /commission est obligatoire/);
+  assert.throws(() => normaliserFeuilleCaisse(true, -1), /commission est obligatoire/);
 });
 
 test('une durée ferme impose la prime unique', () => {

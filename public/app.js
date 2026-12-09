@@ -848,7 +848,7 @@ async function ouvrirFicheContrat(id) {
   const dateFinContrat = typeDureeContrat(contrat) === 'ferme'
     ? `<div>Fin du contrat<div class="valeur">${formaterDate(contrat.date_fin)}</div></div>` : '';
   const commissionNette = contrat.feuille_caisse
-    ? `<div>Commission nette<div class="valeur commission-nette">${echapper(contrat.com_nette_saisie || formaterMontant(contrat.com_nette))}</div></div>`
+    ? `<div>Commission<div class="valeur commission-nette">${echapper(contrat.com_nette_saisie || formaterMontant(contrat.com_nette))}</div></div>`
     : '';
   const actions = peutEcrire() ? `<div class="actions-ligne">
     <button type="button" data-action="modifier-contrat">Modifier</button>
@@ -952,7 +952,7 @@ async function ouvrirFicheContrat(id) {
     <div class="carte"><h3>Échéancier complet</h3>${echeances
       ? `<div class="tableau-responsive"><table id="tableau-echeancier-contrat"><thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead><tbody>${echeances}</tbody></table></div>`
       : '<p class="etat-vide">Aucune échéance pour ce contrat.</p>'}</div>
-    <div class="carte"><h3>Paiements</h3>${paiements ? `<div class="tableau-responsive"><table id="tableau-paiements-contrat"><thead><tr><th>Date du paiement</th><th>Montant</th><th>Feuille de caisse</th><th>Date de la feuille</th><th>Commission nette</th><th>Mode</th><th>Référence</th><th>Remarque</th></tr></thead><tbody>${paiements}</tbody></table></div>` : '<p class="etat-vide">Aucun paiement.</p>'}</div>
+    <div class="carte"><h3>Paiements</h3>${paiements ? `<div class="tableau-responsive"><table id="tableau-paiements-contrat"><thead><tr><th>Date du paiement</th><th>Montant</th><th>Feuille de caisse</th><th>Date de la feuille</th><th>Commission</th><th>Mode</th><th>Référence</th><th>Remarque</th></tr></thead><tbody>${paiements}</tbody></table></div>` : '<p class="etat-vide">Aucun paiement.</p>'}</div>
     ${aDesAvenants ? `<div class="carte"><h3>Avenants</h3><div class="liste-versions-contrat">${versions}</div></div>` : ''}
     ${voitHistorique() ? `<div class="carte"><h3>Historique</h3><div class="frise-historique">${historique || '<p class="etat-vide">Aucun historique.</p>'}</div></div>` : ''}`;
   await changerVue('fiche-contrat');
@@ -1107,7 +1107,7 @@ function placerDetailComptabilite() {
 
 // Cartes cliquables du tableau de bord comptable : chacune filtre le détail des paiements.
 const FILTRES_COMPTABILITE = {
-  sans_feuille: 'Encaissements sans commission nette (sans feuille de caisse)',
+  sans_feuille: 'Encaissements sans commission (sans feuille de caisse)',
   commission_lot: 'Paiements dont la commission est regroupée sur un autre dossier',
   commission_nulle: 'Paiements avec une commission à 0 sans remarque',
 };
@@ -1132,7 +1132,7 @@ async function chargerPaiementsComptabilite() {
     const reference = mois ? (etat.comptabilite?.par_mois || []).find((ligne) => ligne.mois === mois) : totaux;
     if (mois) titre = `Paiements de ${libelleMois(mois)}`;
     resume = reference
-      ? `${reference.nb_paiements} paiement(s) · ${formaterMontant(reference.encaisse)} encaissés · ${formaterMontant(reference.commission_nette)} de commission nette`
+      ? `${reference.nb_paiements} paiement(s) · ${formaterMontant(reference.encaisse)} encaissés · ${formaterMontant(reference.commission_nette)} de commission`
       : '';
   }
   $('#titre-detail-comptabilite').textContent = titre;
@@ -1178,7 +1178,7 @@ async function chargerComptabilite(sansCache = false) {
     ['Primes émises sur la période', formaterMontant(totaux.primes_emises_periode)],
     ['Primes encaissées sur la période', formaterMontant(totaux.encaisse)],
     ['Impayés sur la période', formaterMontant(totaux.impayes_periode), Number(totaux.impayes_periode) > 0],
-    ['Commission nette', formaterMontant(totaux.commission_nette)],
+    ['Commission', formaterMontant(totaux.commission_nette)],
     ['Nombre de paiements', totaux.nb_paiements],
     ['Sans feuille de caisse', totaux.nb_sans_feuille, Number(totaux.nb_sans_feuille) > 0, 'sans_feuille'],
     ['Commission à 0 (regroupée sur un autre dossier)', totaux.nb_commission_lot, false, 'commission_lot'],

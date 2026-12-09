@@ -174,7 +174,7 @@
                 <th><span>N°<br>Contrat</span></th><th>Client</th><th>Compagnie</th><th>Produit</th>
                 <th>Effet</th><th>Durée</th><th><span>Fin du<br>contrat</span></th><th><span>Feuille de<br>caisse</span></th><th>Prime</th>
                 <th>Devise</th>
-                <th><span>Commission<br>nette</span></th><th>Remarque</th><th>Statut</th>
+                <th>Commission</th><th>Remarque</th><th>Statut</th>
                 <th><span>Retour feuille<br>de caisse</span></th>
               </tr>
             </thead>
@@ -308,7 +308,7 @@
           <p class="texte-secondaire">Cliquez sur un mois pour afficher juste en dessous le détail de ses paiements. Cliquez à nouveau pour le refermer.</p>
           <div class="tableau-responsive">
             <table id="tableau-comptabilite-mois">
-              <thead><tr><th>Mois</th><th>Nombre de paiements</th><th>Encaissé</th><th>Commission nette</th><th>Observations</th></tr></thead>
+              <thead><tr><th>Mois</th><th>Nombre de paiements</th><th>Encaissé</th><th>Commission</th><th>Observations</th></tr></thead>
               <tbody id="corps-comptabilite-mois"></tbody>
               <tfoot id="pied-comptabilite-mois"></tfoot>
             </table>
@@ -323,7 +323,7 @@
           </div>
           <div class="tableau-responsive">
             <table id="tableau-comptabilite">
-              <thead><tr><th>Date</th><th>Client</th><th>Contrat</th><th>Compagnie</th><th>Montant</th><th>Feuille de caisse</th><th>Commission nette</th><th>Remarque</th><th>Mode</th><th>Saisi par</th><th></th></tr></thead>
+              <thead><tr><th>Date</th><th>Client</th><th>Contrat</th><th>Compagnie</th><th>Montant</th><th>Feuille de caisse</th><th>Commission</th><th>Remarque</th><th>Mode</th><th>Saisi par</th><th></th></tr></thead>
               <tbody id="corps-tableau-comptabilite"></tbody>
             </table>
           </div>
@@ -332,16 +332,16 @@
         <div id="pagination-comptabilite" class="pagination"></div>
         <div class="grille-repartition">
           <div class="carte">
-            <h3>Commission nette par compagnie</h3>
+            <h3>Commission par compagnie</h3>
             <div id="comptabilite-compagnie"></div>
           </div>
           <div class="carte">
-            <h3>Commission nette par branche</h3>
+            <h3>Commission par branche</h3>
             <div id="comptabilite-branche"></div>
           </div>
         </div>
         <div class="carte">
-          <h3>Commission nette par utilisateur</h3>
+          <h3>Commission par utilisateur</h3>
           <div id="comptabilite-utilisateur"></div>
         </div>
         <div class="carte" style="padding:0">
@@ -531,7 +531,7 @@
             <label class="oui"><input type="radio" id="encaissement-feuille-caisse-oui" name="encaissement-feuille-caisse" value="oui" /><span>Oui</span></label>
           </div>
         </fieldset>
-        <label id="zone-encaissement-commission-nette" hidden>Commission nette (DT)
+        <label id="zone-encaissement-commission-nette" hidden>Commission (DT)
           <input type="text" inputmode="decimal" id="encaissement-commission-nette" placeholder="Ex. Commission 9,034 DT" />
         </label>
         <label id="zone-encaissement-date-feuille" hidden>Date de la feuille de caisse
