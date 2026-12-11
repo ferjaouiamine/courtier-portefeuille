@@ -333,14 +333,34 @@ routeur.put('/:id', exigerRole('admin', 'agent'), async (req, res) => {
       const totalRegle = Number(paiements.rows[0].montant_regle);
       const montantEcheance = Number(montant);
       const tolerance = 0.0005;
-      if (montantEcheance + tolerance < totalRegle) {
+      const annulerPaiements = statut === 'impayee' && totalRegle > 0;
+      if (statut === 'impayee' && dateEcheance >= paiements.rows[0].date_courante) {
+        const erreur = new Error("Une échéance future ne peut pas être déclarée impayée.");
+        erreur.status = 400;
+        throw erreur;
+      }
+      if (!annulerPaiements && montantEcheance + tolerance < totalRegle) {
         const erreur = new Error(`Le montant ne peut pas être inférieur aux paiements déjà saisis (${totalRegle.toFixed(3)} DT).`);
         erreur.status = 400;
         throw erreur;
       }
-      const statutCalcule = totalRegle >= montantEcheance - tolerance
+      let paiementsAnnules = 0;
+      if (annulerPaiements) {
+        const annulation = await client.query(
+          `update paiements set supprime_le = now(), supprime_par = $1
+           where echeance_id = $2 and supprime_le is null
+           returning id`,
+          [req.utilisateur.id, req.params.id]
+        );
+        paiementsAnnules = annulation.rowCount;
+        await synchroniserResumePaiementsContrat(
+          client, existante.rows[0].contrat_id, req.utilisateur.id
+        );
+      }
+      const totalRegleActif = annulerPaiements ? 0 : totalRegle;
+      const statutCalcule = totalRegleActif >= montantEcheance - tolerance
         ? 'payee'
-        : (totalRegle > 0 ? 'partielle'
+        : (totalRegleActif > 0 ? 'partielle'
           : (dateEcheance < paiements.rows[0].date_courante ? 'impayee' : 'a_venir'));
       if (statut !== statutCalcule) {
         const erreur = new Error(
@@ -364,7 +384,7 @@ routeur.put('/:id', exigerRole('admin', 'agent'), async (req, res) => {
          where id = $2`,
         [req.utilisateur.id, existante.rows[0].contrat_id]
       );
-      return echeance.rows[0];
+      return { ...echeance.rows[0], paiementsAnnules };
     });
     if (!resultat) return res.status(404).json({ erreur: 'Échéance introuvable.' });
     return res.json(resultat);

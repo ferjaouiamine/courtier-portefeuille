@@ -1418,6 +1418,7 @@ function ouvrirModalePaiement({ paiement = null, echeanceId, solde = 0 } = {}) {
 
 function ouvrirModaleEcheance(echeance) {
   etat.edition.echeance = echeance.id;
+  etat.edition.echeanceMontantRegle = Number(echeance.montant_regle) || 0;
   $('#echeance-date').value = echeance.date_echeance?.slice(0, 10) || '';
   $('#echeance-montant').value = Number(echeance.montant_prime).toFixed(3);
   $('#echeance-statut').value = echeance.statut;
@@ -1702,7 +1703,13 @@ function brancherFormulaires() {
   $('#formulaire-echeance').addEventListener('submit', (event) => {
     event.preventDefault();
     soumettre(event.currentTarget, async () => {
-      await api(`/api/echeances/${etat.edition.echeance}`, {
+      const devientImpayee = $('#echeance-statut').value === 'impayee';
+      if (devientImpayee && etat.edition.echeanceMontantRegle > 0
+          && !window.confirm(
+            'Déclarer cette échéance impayée annulera ses paiements actifs. '
+            + 'Les encaissements et commissions seront recalculés. Continuer ?'
+          )) return;
+      const resultat = await api(`/api/echeances/${etat.edition.echeance}`, {
         method: 'PUT', body: JSON.stringify({
           dateEcheance: $('#echeance-date').value,
           montant: Number($('#echeance-montant').value),
@@ -1711,7 +1718,12 @@ function brancherFormulaires() {
       });
       $('#modale-echeance').close();
       await ouvrirFicheContrat(etat.contratId);
-      afficherSucces('Échéance modifiée.', $('#vue-fiche-contrat'));
+      afficherSucces(
+        resultat.paiementsAnnules > 0
+          ? `Échéance déclarée impayée. ${resultat.paiementsAnnules} paiement(s) annulé(s).`
+          : 'Échéance modifiée.',
+        $('#vue-fiche-contrat')
+      );
     });
   });
 

@@ -185,13 +185,9 @@ routeur.post('/utilisateurs/:id/restaurer', async (req, res) => {
 // est donc signalée comme anomalie.
 //
 // Tous les totaux sont agrégés par PostgreSQL en une seule requête : le
-// serveur ne charge jamais les paiements en mémoire. Le résultat est gardé
-// une minute pour éviter de recalculer à chaque affichage.
+// serveur ne charge jamais les paiements en mémoire. Les indicateurs sont
+// recalculés à chaque affichage pour refléter immédiatement une annulation.
 // =====================================================================
-
-const DUREE_CACHE_MS = 60 * 1000;
-const TAILLE_MAX_CACHE = 50;
-const cacheComptabilite = new Map();
 
 const PAIEMENTS = `
   from paiements p
@@ -203,10 +199,6 @@ const FILTRE_PERIODE = 'p.supprime_le is null and p.date_paiement between $1::da
 routeur.get('/comptabilite', async (req, res) => {
   try {
     const { du, au } = lirePeriode(req.query);
-    const cle = `${req.utilisateur.organisationId}|${du}|${au}`;
-    // « frais=1 » force le recalcul juste après la modification d'un paiement.
-    const enCache = req.query.frais ? null : cacheComptabilite.get(cle);
-    if (enCache && Date.now() - enCache.le < DUREE_CACHE_MS) return res.json(enCache.donnees);
 
     const resultat = await requete(
       `with base as materialized (
@@ -278,8 +270,6 @@ routeur.get('/comptabilite', async (req, res) => {
       [du, au]
     );
     const donnees = { du, au, ...resultat.rows[0] };
-    if (cacheComptabilite.size >= TAILLE_MAX_CACHE) cacheComptabilite.clear();
-    cacheComptabilite.set(cle, { le: Date.now(), donnees });
     return res.json(donnees);
   } catch (erreur) {
     return gererErreur(res, erreur, 'superadmin.comptabilite');
